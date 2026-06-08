@@ -1,0 +1,777 @@
+{
+  "generated_at": "2026-04-23T18:36:37.169233+00:00",
+  "modules_count": 14,
+  "analyses": [
+    {
+      "filepath": "scripts\\migrate.py",
+      "summary": "Script de migración de base de datos que gestiona inicialización, poblamiento con datos de prueba y reseteo del esquema para desarrollo.",
+      "responsibility": "Ejecuta operaciones de mantenimiento de base de datos incluyendo creación de tablas, inserción de datos de ejemplo y reinicio completo del esquema.",
+      "patterns": [],
+      "components": [
+        {
+          "name": "run_migrations",
+          "kind": "function",
+          "purpose": "Crea todas las tablas de la base de datos utilizando el metadato de SQLAlchemy.",
+          "patterns": [
+            "CLI Pattern"
+          ]
+        },
+        {
+          "name": "seed_data",
+          "kind": "function",
+          "purpose": "Inserta datos de ejemplo (usuarios, proyectos, etiquetas y tareas) para entornos de desarrollo.",
+          "patterns": [
+            "Repository Pattern"
+          ]
+        },
+        {
+          "name": "reset_database",
+          "kind": "function",
+          "purpose": "Elimina y recrea todas las tablas para limpiar completamente la base de datos.",
+          "patterns": []
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.utils.database para obtener engine, Base y SessionLocal",
+        "Depende de src.models.task, src.models.user, src.models.project, src.models.label para las entidades de datos",
+        "Colabora con argparse para manejar argumentos de línea de comandos"
+      ]
+    },
+    {
+      "filepath": "src\\api\\routes\\auth.py",
+      "summary": "Módulo de autenticación que implementa endpoints de registro e inicio de sesión con JWT y OAuth2.",
+      "responsibility": "Gestiona la autenticación de usuarios mediante tokens JWT, validación de credenciales y persistencia en base de datos.",
+      "patterns": [
+        "Dependency Injection",
+        "OAuth2 Password Bearer"
+      ],
+      "components": [
+        {
+          "name": "router",
+          "kind": "APIRouter",
+          "purpose": "Router de FastAPI que define las rutas de autenticación del sistema.",
+          "patterns": []
+        },
+        {
+          "name": "create_access_token",
+          "kind": "function",
+          "purpose": "Genera tokens JWT con expiración configurable para autenticación de usuarios.",
+          "patterns": []
+        },
+        {
+          "name": "get_current_user",
+          "kind": "function",
+          "purpose": "Dependency que valida tokens y recupera el usuario autenticado desde la base de datos.",
+          "patterns": []
+        },
+        {
+          "name": "register",
+          "kind": "function",
+          "purpose": "Endpoint POST para registrar nuevos usuarios con hash de contraseña seguro.",
+          "patterns": []
+        },
+        {
+          "name": "login",
+          "kind": "function",
+          "purpose": "Endpoint POST para autenticar usuarios y emitir tokens de acceso JWT.",
+          "patterns": []
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.utils.config para obtener el secreto JWT",
+        "Depende de src.utils.database para obtener la sesión de base de datos",
+        "Depende de src.models.user para acceder a las entidades de usuario"
+      ]
+    },
+    {
+      "filepath": "src\\api\\routes\\projects.py",
+      "summary": "Manejador de rutas FastAPI para operaciones CRUD de proyectos con autenticación y validación de permisos.",
+      "responsibility": "Exponer endpoints para listar, crear y obtener proyectos individuales con control de acceso basado en usuario.",
+      "patterns": [
+        "Dependency Injection",
+        "Service Layer Pattern",
+        "Middleware Pattern"
+      ],
+      "components": [
+        {
+          "name": "list_projects",
+          "kind": "function",
+          "purpose": "Lista proyectos con paginación y verificación de autenticación del usuario actual.",
+          "patterns": [
+            "Dependency Injection",
+            "Middleware Pattern"
+          ]
+        },
+        {
+          "name": "create_project",
+          "kind": "function",
+          "purpose": "Crea un nuevo proyecto asignando el usuario autenticado como propietario.",
+          "patterns": [
+            "Dependency Injection",
+            "Middleware Pattern"
+          ]
+        },
+        {
+          "name": "get_project",
+          "kind": "function",
+          "purpose": "Obtiene un proyecto específico verificando que el usuario sea el propietario.",
+          "patterns": [
+            "Dependency Injection",
+            "Middleware Pattern"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.services.project_service para delegar lógica de negocio",
+        "Depende de src.models.project para definir estructuras de datos",
+        "Depende de src.api.auth para autenticación de usuarios",
+        "Depende de src.utils.database para gestión de sesiones SQL"
+      ]
+    },
+    {
+      "filepath": "src\\api\\routes\\tasks.py",
+      "summary": "Módulo de rutas CRUD para tareas que implementa una capa de controlador API con inyección de dependencias y validación de autenticación.",
+      "responsibility": "Gestiona operaciones CRUD completas de tareas con filtrado, paginación y control de acceso basado en propiedad.",
+      "patterns": [
+        "Service Layer Pattern",
+        "Dependency Injection",
+        "Middleware Pattern"
+      ],
+      "components": [
+        {
+          "name": "list_tasks",
+          "kind": "function",
+          "purpose": "Lista tareas con filtros opcionales y paginación delegando la lógica al servicio.",
+          "patterns": [
+            "Dependency Injection"
+          ]
+        },
+        {
+          "name": "create_task",
+          "kind": "function",
+          "purpose": "Crea nuevas tareas validando que el usuario sea propietario del proyecto asociado.",
+          "patterns": [
+            "Dependency Injection"
+          ]
+        },
+        {
+          "name": "get_task",
+          "kind": "function",
+          "purpose": "Recupera una tarea específica verificando autorización basada en propiedad.",
+          "patterns": [
+            "Dependency Injection"
+          ]
+        },
+        {
+          "name": "update_task",
+          "kind": "function",
+          "purpose": "Actualiza tareas existentes con validación de propiedad del usuario actual.",
+          "patterns": [
+            "Dependency Injection"
+          ]
+        },
+        {
+          "name": "delete_task",
+          "kind": "function",
+          "purpose": "Elimina tareas mediante borrado suave con verificación de permisos de propiedad.",
+          "patterns": [
+            "Dependency Injection"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.models.task para definiciones de modelo de tarea",
+        "Depende de src.models.user para validación de identidad de usuario",
+        "Depende de src.services.task_service para encapsular lógica de negocio",
+        "Depende de src.utils.database para obtener sesión de base de datos",
+        "Depende de src.api.auth para autenticación y autorización de usuario"
+      ]
+    },
+    {
+      "filepath": "src\\models\\task.py",
+      "summary": "Define modelos ORM y esquemas Pydantic para gestión de tareas con soporte para relaciones con usuarios, proyectos y etiquetas.",
+      "responsibility": "Proporciona la capa de datos para operaciones CRUD de tareas, incluyendo validación de entrada/salida y persistencia en base de datos.",
+      "patterns": [
+        "DTO Pattern",
+        "ORM Pattern",
+        "Enum Pattern"
+      ],
+      "components": [
+        {
+          "name": "TaskStatus",
+          "kind": "class",
+          "purpose": "Enum que define estados válidos de tareas con tipos seguros de string para validación en la base de datos.",
+          "patterns": [
+            "Enum Pattern"
+          ]
+        },
+        {
+          "name": "TaskPriority",
+          "kind": "class",
+          "purpose": "Enum que define niveles de prioridad de tareas con valores de string para consistencia en persistencia.",
+          "patterns": [
+            "Enum Pattern"
+          ]
+        },
+        {
+          "name": "Task",
+          "kind": "class",
+          "purpose": "Modelo ORM principal que representa la entidad de tarea con relaciones a usuarios, proyectos y etiquetas mediante foreign keys.",
+          "patterns": [
+            "ORM Pattern"
+          ]
+        },
+        {
+          "name": "TaskCreate",
+          "kind": "class",
+          "purpose": "Esquema Pydantic para validación de datos de entrada al crear nuevas tareas con campos opcionales y restricciones.",
+          "patterns": [
+            "DTO Pattern"
+          ]
+        },
+        {
+          "name": "TaskUpdate",
+          "kind": "class",
+          "purpose": "Esquema Pydantic para validación de datos de actualización de tareas con todos los campos opcionales para parches parciales.",
+          "patterns": [
+            "DTO Pattern"
+          ]
+        },
+        {
+          "name": "TaskResponse",
+          "kind": "class",
+          "purpose": "Esquema Pydantic para serialización de respuestas de API con configuración para conversión automática desde objetos SQLAlchemy.",
+          "patterns": [
+            "DTO Pattern"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "Task depende de User (owner_id, assignee_id) para gestión de propiedad y asignación",
+        "Task depende de Project (project_id) para agrupación por proyecto",
+        "Task depende de Label mediante relación many-to-many (task_labels)"
+      ]
+    },
+    {
+      "filepath": "src\\models\\user.py",
+      "summary": "Define modelos ORM de SQLAlchemy y esquemas Pydantic para gestión de usuarios en la aplicación.",
+      "responsibility": "Gestiona la representación de usuarios en la base de datos y la validación/serialización de datos de usuario.",
+      "patterns": [
+        "ORM (Object-Relational Mapping)",
+        "DTO (Data Transfer Object)",
+        "Schema Validation"
+      ],
+      "components": [
+        {
+          "name": "User",
+          "kind": "class",
+          "purpose": "Modelo ORM que representa la entidad de usuario en la base de datos con campos como email, username y estado.",
+          "patterns": [
+            "ORM Model"
+          ]
+        },
+        {
+          "name": "UserCreate",
+          "kind": "class",
+          "purpose": "Esquema Pydantic para validar datos de entrada al crear nuevos usuarios con restricciones de longitud y formato.",
+          "patterns": [
+            "DTO",
+            "Schema Validation"
+          ]
+        },
+        {
+          "name": "UserResponse",
+          "kind": "class",
+          "purpose": "Esquema Pydantic para serializar respuestas de usuario sin la contraseña, usado en endpoints de API.",
+          "patterns": [
+            "DTO",
+            "Schema Validation"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "User depende de src.utils.database.Base para heredar de la clase base de SQLAlchemy",
+        "User tiene una relación bidireccional con Task (Task.owner_id apunta a User.id)"
+      ]
+    },
+    {
+      "filepath": "src\\services\\cache_service.py",
+      "summary": "Servicio de caché asíncrono que implementa una capa de caché en memoria con soporte TTL, demostrando patrones de decorador, factory y context manager.",
+      "responsibility": "Gestiona almacenamiento temporal de datos con expiración automática, proporcionando operaciones asíncronas de get/set/delete con métricas de rendimiento.",
+      "patterns": [],
+      "components": [
+        {
+          "name": "log_execution",
+          "kind": "function",
+          "purpose": "Decorador que registra entrada/salida de funciones asíncronas para monitoreo de rendimiento.",
+          "patterns": [
+            "Decorator"
+          ]
+        },
+        {
+          "name": "retry",
+          "kind": "function",
+          "purpose": "Factory de decorador que implementa reintentos con backoff exponencial para operaciones fallidas.",
+          "patterns": [
+            "Factory",
+            "Decorator"
+          ]
+        },
+        {
+          "name": "cache_result",
+          "kind": "function",
+          "purpose": "Factory de decorador que almacena resultados de funciones asíncronas con TTL configurable.",
+          "patterns": [
+            "Factory",
+            "Decorator",
+            "Cache"
+          ]
+        },
+        {
+          "name": "_make_cache_key",
+          "kind": "function",
+          "purpose": "Genera claves determinísticas para caché basadas en nombre de función y argumentos.",
+          "patterns": []
+        },
+        {
+          "name": "CacheService",
+          "kind": "class",
+          "purpose": "Servicio de caché en memoria con soporte TTL y métricas de hits/misses.",
+          "patterns": [
+            "Service",
+            "Context Manager"
+          ]
+        },
+        {
+          "name": "connection",
+          "kind": "method",
+          "purpose": "Context manager asíncrono que gestiona el ciclo de vida de operaciones de caché.",
+          "patterns": [
+            "Context Manager"
+          ]
+        },
+        {
+          "name": "get",
+          "kind": "method",
+          "purpose": "Recupera valores de caché verificando expiración y actualizando métricas de rendimiento.",
+          "patterns": [
+            "Decorator"
+          ]
+        },
+        {
+          "name": "set",
+          "kind": "method",
+          "purpose": "Almacena valores en caché con TTL opcional para control de vida útil.",
+          "patterns": [
+            "Decorator"
+          ]
+        },
+        {
+          "name": "delete",
+          "kind": "method",
+          "purpose": "Elimina claves específicas de la caché y reporta si la clave existía.",
+          "patterns": [
+            "Decorator"
+          ]
+        },
+        {
+          "name": "clear",
+          "kind": "method",
+          "purpose": "Limpia todas las entradas de caché y reinicia métricas de conteo.",
+          "patterns": []
+        },
+        {
+          "name": "stats",
+          "kind": "method",
+          "purpose": "Propiedad que expone métricas de rendimiento incluyendo tasa de aciertos y tamaño.",
+          "patterns": [
+            "Property"
+          ]
+        },
+        {
+          "name": "fetch_external_config",
+          "kind": "method",
+          "purpose": "Ejemplo de uso de decoradores apilados para fetch con caché, reintentos y logging.",
+          "patterns": [
+            "Decorator",
+            "Stacked Decorators"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "log_execution, retry, cache_result: Decoradores aplicables a métodos de CacheService",
+        "fetch_external_config: Utiliza decoradores apilados como ejemplo de patrón de composición",
+        "connection: Proporciona contexto de vida para operaciones de caché"
+      ]
+    },
+    {
+      "filepath": "src\\services\\project_service.py",
+      "summary": "Manages project CRUD operations through a service layer that interacts with the database session.",
+      "responsibility": "Encapsulates business logic for project retrieval and creation with pagination support.",
+      "patterns": [],
+      "components": [
+        {
+          "name": "ProjectService",
+          "kind": "class",
+          "purpose": "Encapsulates business logic for project operations including retrieval and creation.",
+          "patterns": [
+            "Service Layer",
+            "Dependency Injection"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "Depends on src.models.project for Project and ProjectCreate data models",
+        "Uses sqlalchemy.orm.Session for database query operations"
+      ]
+    },
+    {
+      "filepath": "src\\services\\task_service.py",
+      "summary": "Capa de lógica de negocio para operaciones CRUD de tareas con filtrado avanzado y gestión de estados.",
+      "responsibility": "Encapsula la lógica de negocio para tareas, separando la manipulación de datos de la capa de acceso a datos.",
+      "patterns": [
+        "Service Layer Pattern",
+        "Repository Pattern (implícito)"
+      ],
+      "components": [
+        {
+          "name": "TaskService",
+          "kind": "class",
+          "purpose": "Orquesta operaciones CRUD de tareas con filtrado por usuario, proyecto, estado y etiquetas.",
+          "patterns": [
+            "Service Layer Pattern"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.models.task para las entidades Task, TaskCreate y TaskUpdate",
+        "Utiliza Session de SQLAlchemy para persistencia de datos"
+      ]
+    },
+    {
+      "filepath": "src\\utils\\database.py",
+      "summary": "Módulo centralizado para la gestión de conexiones y sesiones de base de datos utilizando SQLAlchemy.",
+      "responsibility": "Configura el motor de base de datos, gestiona el pool de conexiones y provee sesiones seguras para inyección de dependencias.",
+      "patterns": [],
+      "components": [
+        {
+          "name": "engine",
+          "kind": "variable",
+          "purpose": "Crea un motor de base de datos con configuración de pool para gestionar conexiones concurrentes de manera segura.",
+          "patterns": [
+            "Factory"
+          ]
+        },
+        {
+          "name": "SessionLocal",
+          "kind": "variable",
+          "purpose": "Genera sesiones de base de datos que se cierran automáticamente para evitar fugas de recursos.",
+          "patterns": [
+            "Factory"
+          ]
+        },
+        {
+          "name": "get_db",
+          "kind": "function",
+          "purpose": "Proveedor de dependencias que entrega una sesión activa a los componentes que lo requieren mediante inyección.",
+          "patterns": [
+            "Dependency"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "database.py depende de src.utils.config para leer la URL de la base de datos y el entorno."
+      ]
+    },
+    {
+      "filepath": "tests\\conftest.py",
+      "summary": "Módulo de configuración de pruebas que define fixtures compartidos para gestionar el ciclo de vida de la base de datos de prueba.",
+      "responsibility": "Gestionar la inicialización y limpieza de recursos de base de datos para las pruebas automatizadas.",
+      "patterns": [],
+      "components": [
+        {
+          "name": "test_engine",
+          "kind": "function",
+          "purpose": "Inicializa el motor de la base de datos y las tablas, asegurando la limpieza tras cada ejecución de sesión.",
+          "patterns": [
+            "Resource Management"
+          ]
+        },
+        {
+          "name": "test_db",
+          "kind": "function",
+          "purpose": "Proporciona una sesión de base de datos aislada para cada prueba, gestionando el rollback y cierre automático.",
+          "patterns": [
+            "Dependency Injection"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "test_engine depende de src.utils.database para definir la estructura de la base de datos.",
+        "test_db depende de test_engine para obtener el motor de la base de datos."
+      ]
+    },
+    {
+      "filepath": "tests\\integration\\test_api.py",
+      "summary": "Módulo de pruebas de integración para endpoints de la API de tareas que valida la funcionalidad de salud, operaciones CRUD de tareas, proyectos y endpoints de depuración mediante mocking del servicio.",
+      "responsibility": "Validar el comportamiento de integración de los endpoints de la API asegurando que las respuestas coinciden con los casos de uso esperados y que la autenticación se maneja correctamente.",
+      "patterns": [
+        "Fixture Pattern - pytest fixtures para setup de pruebas reutilizable",
+        "Mocking Pattern - unittest.mock.patch para aislar dependencias del servicio",
+        "Integration Testing Pattern - TestClient de FastAPI para pruebas de integración"
+      ],
+      "components": [
+        {
+          "name": "TestHealthCheck",
+          "kind": "class",
+          "purpose": "Clase de prueba que valida el endpoint de salud verificando que retorna estado 200 con información de versión.",
+          "patterns": []
+        },
+        {
+          "name": "TestTaskEndpoints",
+          "kind": "class",
+          "purpose": "Clase de prueba que valida operaciones CRUD de tareas incluyendo creación, listado, búsqueda y eliminación con control de permisos.",
+          "patterns": []
+        },
+        {
+          "name": "TestProjectEndpoints",
+          "kind": "class",
+          "purpose": "Clase de prueba que valida el endpoint de listado de proyectos verificando la respuesta 200 con datos vacíos.",
+          "patterns": []
+        },
+        {
+          "name": "TestDebugEndpoints",
+          "kind": "class",
+          "purpose": "Clase de prueba que valida endpoints de depuración asegurando que el reset está bloqueado en producción.",
+          "patterns": []
+        },
+        {
+          "name": "client",
+          "kind": "function",
+          "purpose": "Fixture que proporciona un cliente de prueba configurado con la aplicación FastAPI para realizar solicitudes HTTP.",
+          "patterns": []
+        },
+        {
+          "name": "auth_headers",
+          "kind": "function",
+          "purpose": "Fixture que proporciona encabezados de autenticación simulados para pruebas de endpoints protegidos.",
+          "patterns": []
+        },
+        {
+          "name": "mock_auth",
+          "kind": "function",
+          "purpose": "Fixture automático que bypassa la autenticación en todas las pruebas mediante mocking de get_current_user.",
+          "patterns": []
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.api.main para importar la aplicación FastAPI",
+        "Mockea src.api.routes.tasks.TaskService para aislar pruebas de la lógica de negocio",
+        "Mockea src.api.routes.projects.ProjectService para aislar pruebas de la lógica de negocio",
+        "Colabora con src.api.routes.tasks.get_current_user para autenticación de pruebas"
+      ]
+    },
+    {
+      "filepath": "tests\\unit\\test_advanced_patterns.py",
+      "summary": "Módulo de pruebas unitarias que valida funciones utilitarias usando patrones avanzados de pytest como parametrización, fixtures con scope y marks para categorización de tests.",
+      "responsibility": "Validar la correcta implementación de funciones de utilidad del proyecto mediante casos de prueba parametrizados y fixtures reutilizables.",
+      "patterns": [
+        "Fixture Pattern - fixtures con scope='module' para compartir datos entre tests",
+        "Parametrize Pattern - pruebas parametrizadas para cubrir múltiples casos de entrada",
+        "Mark Pattern - marks para categorizar tests (slow, integration)",
+        "Class-based Test Pattern - organización de tests en clases por funcionalidad"
+      ],
+      "components": [
+        {
+          "name": "test_slugify_parametrized",
+          "kind": "function",
+          "purpose": "Valida la función slugify con múltiples casos de entrada parametrizados incluyendo caracteres especiales, espacios y números.",
+          "patterns": [
+            "Parametrize Pattern"
+          ]
+        },
+        {
+          "name": "test_chunk_list",
+          "kind": "function",
+          "purpose": "Verifica la lógica de división de listas en chunks de tamaño específico, incluyendo casos borde con listas vacías.",
+          "patterns": [
+            "Parametrize Pattern"
+          ]
+        },
+        {
+          "name": "sample_timestamps",
+          "kind": "fixture",
+          "purpose": "Proporciona pares de timestamps precalculados para tests de la función time_ago, reduciendo cálculos repetidos.",
+          "patterns": [
+            "Fixture Pattern"
+          ]
+        },
+        {
+          "name": "test_just_now",
+          "kind": "method",
+          "purpose": "Prueba específica dentro de TestTimeAgo que valida el caso de tiempo justo ahora usando el fixture compartido.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_minutes",
+          "kind": "method",
+          "purpose": "Valida la representación de tiempo en minutos usando el fixture de timestamps compartido por el módulo.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_hours",
+          "kind": "method",
+          "purpose": "Verifica la representación de tiempo en horas dentro del contexto de pruebas de la clase TestTimeAgo.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_days",
+          "kind": "method",
+          "purpose": "Prueba la representación de tiempo en días dentro del contexto de pruebas de la clase TestTimeAgo.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_months",
+          "kind": "method",
+          "purpose": "Valida la representación de tiempo en meses dentro del contexto de pruebas de la clase TestTimeAgo.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_years",
+          "kind": "method",
+          "purpose": "Verifica la representación de tiempo en años dentro del contexto de pruebas de la clase TestTimeAgo.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_simple_merge",
+          "kind": "method",
+          "purpose": "Prueba básica de la función merge_dicts con diccionarios sin superposición de claves.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_override",
+          "kind": "method",
+          "purpose": "Valida que las claves duplicadas sean sobrescritas correctamente por el segundo diccionario.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_deep_merge",
+          "kind": "method",
+          "purpose": "Verifica la fusión profunda de diccionarios anidados preservando valores no sobrescritos.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_empty",
+          "kind": "method",
+          "purpose": "Prueba el caso borde de merge_dicts con diccionarios vacíos.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_three_dicts",
+          "kind": "method",
+          "purpose": "Valida que merge_dicts funcione correctamente con más de dos diccionarios de entrada.",
+          "patterns": [
+            "Class-based Test Pattern"
+          ]
+        },
+        {
+          "name": "test_safe_json_loads",
+          "kind": "function",
+          "purpose": "Valida la función safe_json_loads con múltiples casos incluyendo JSON inválido y valores nulos.",
+          "patterns": [
+            "Parametrize Pattern"
+          ]
+        },
+        {
+          "name": "test_large_pagination",
+          "kind": "function",
+          "purpose": "Simula paginación de grandes conjuntos de datos marcado como test lento para ejecución diferida.",
+          "patterns": [
+            "Mark Pattern"
+          ]
+        },
+        {
+          "name": "test_end_to_end_slug_pipeline",
+          "kind": "function",
+          "purpose": "Valida el pipeline completo de generación de slugs incluyendo verificación de unicidad y generación de URLs.",
+          "patterns": [
+            "Mark Pattern"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.utils.helpers para importar slugify, mask_email y paginate_response",
+        "Depende de src.utils.imports_showcase para importar time_ago, chunk_list, merge_dicts y safe_json_loads",
+        "TestTimeAgo colabora con el fixture sample_timestamps definido en el mismo archivo",
+        "TestMergeDicts prueba exclusivamente funciones de src.utils.imports_showcase"
+      ]
+    },
+    {
+      "filepath": "tests\\unit\\test_helpers.py",
+      "summary": "Módulo de pruebas unitarias que valida la funcionalidad de funciones de utilidad en src.utils.helpers mediante casos de prueba estructurados.",
+      "responsibility": "Verificar el comportamiento correcto de helpers como slugify, mask_email, paginate_response y generate_etag mediante assertions.",
+      "patterns": [
+        "Test Fixture Pattern (implícito con pytest)",
+        "Test Class Organization Pattern"
+      ],
+      "components": [
+        {
+          "name": "TestSlugify",
+          "kind": "class",
+          "purpose": "Clase de prueba que valida la transformación de cadenas a slugs mediante múltiples casos de borde.",
+          "patterns": [
+            "Test Class Pattern"
+          ]
+        },
+        {
+          "name": "TestMaskEmail",
+          "kind": "class",
+          "purpose": "Clase de prueba que verifica el enmascaramiento de direcciones de correo electrónico con diferentes longitudes.",
+          "patterns": [
+            "Test Class Pattern"
+          ]
+        },
+        {
+          "name": "TestPaginateResponse",
+          "kind": "class",
+          "purpose": "Clase de prueba que valida la lógica de paginación incluyendo estados has_more y total.",
+          "patterns": [
+            "Test Class Pattern"
+          ]
+        },
+        {
+          "name": "TestGenerateEtag",
+          "kind": "class",
+          "purpose": "Clase de prueba que verifica la determinística y unicidad de la generación de ETags.",
+          "patterns": [
+            "Test Class Pattern"
+          ]
+        }
+      ],
+      "key_relationships": [
+        "Depende de src.utils.helpers para importar funciones a probar (slugify, mask_email, paginate_response, generate_etag)",
+        "Colabora con pytest framework para ejecución de pruebas unitarias"
+      ]
+    }
+  ]
+}
